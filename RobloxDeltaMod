@@ -1,0 +1,123 @@
+-- GUI Configuration
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local WelcomeLabel = Instance.new("TextLabel")
+local TitleLabel = Instance.new("TextLabel")
+local ContentFrame = Instance.new("Frame")
+local InvisBtn = Instance.new("TextButton")
+local EspBtn = Instance.new("TextButton")
+
+ScreenGui.Parent = game.CoreGui
+ScreenGui.Name = "RobloxDeltaMod_English"
+
+-- Startup Phase: Full Black Screen
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.new(0, 0, 0)
+MainFrame.Position = UDim2.new(0, 0, 0, 0)
+MainFrame.Size = UDim2.new(1, 0, 1, 0)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true -- Allows you to move the menu later
+
+-- Welcome Text (Rainbow Effect)
+WelcomeLabel.Parent = MainFrame
+WelcomeLabel.BackgroundTransparency = 1
+WelcomeLabel.Position = UDim2.new(0.5, -150, 0.45, -25)
+WelcomeLabel.Size = UDim2.new(0, 300, 0, 50)
+WelcomeLabel.Font = Enum.Font.SpecialElite
+WelcomeLabel.Text = "WELCOME"
+WelcomeLabel.TextSize = 70
+
+-- RGB Cycle Logic (Smooth color transitions)
+spawn(function()
+    while task.wait() do
+        local hue = tick() % 5 / 5
+        local color = Color3.fromHSV(hue, 1, 1)
+        WelcomeLabel.TextColor3 = color
+        TitleLabel.TextColor3 = color
+    end
+end)
+
+-- Transition after 3 seconds
+task.wait(3)
+WelcomeLabel.Visible = false
+MainFrame:TweenSize(UDim2.new(0, 220, 0, 180), "Out", "Quad", 0.5, true)
+MainFrame.Position = UDim2.new(0.5, -110, 0.5, -90)
+MainFrame.BackgroundColor3 = Color3.new(1, 1, 1) -- Changes to white menu
+MainFrame.BorderSizePixel = 2
+
+-- Header: RobloxDeltaMod (Always RGB)
+TitleLabel.Parent = MainFrame
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Position = UDim2.new(0, 0, 0, 5)
+TitleLabel.Size = UDim2.new(1, 0, 0, 30)
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.Text = "RobloxDeltaMod"
+TitleLabel.TextSize = 22
+
+-- Buttons Container
+ContentFrame.Parent = MainFrame
+ContentFrame.Size = UDim2.new(1, 0, 1, -40)
+ContentFrame.Position = UDim2.new(0, 0, 0, 40)
+ContentFrame.BackgroundTransparency = 1
+
+-- Invisibility Button
+InvisBtn.Parent = ContentFrame
+InvisBtn.Size = UDim2.new(0.85, 0, 0.35, 0)
+InvisBtn.Position = UDim2.new(0.075, 0, 0.05, 0)
+InvisBtn.Text = "Invisibility"
+InvisBtn.Font = Enum.Font.GothamMedium
+InvisBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+InvisBtn.TextColor3 = Color3.new(1, 1, 1)
+InvisBtn.BorderSizePixel = 0
+
+-- ESP Button
+EspBtn.Parent = ContentFrame
+EspBtn.Size = UDim2.new(0.85, 0, 0.35, 0)
+EspBtn.Position = UDim2.new(0.075, 0, 0.55, 0)
+EspBtn.Text = "See where they are"
+EspBtn.Font = Enum.Font.GothamMedium
+EspBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+EspBtn.TextColor3 = Color3.new(1, 1, 1)
+EspBtn.BorderSizePixel = 0
+
+--- SCRIPT FUNCTIONALITIES ---
+
+-- Full Invisibility
+InvisBtn.MouseButton1Click:Connect(function()
+    local player = game.Players.LocalPlayer
+    local char = player.Character
+    if char then
+        for _, v in pairs(char:GetDescendants()) do
+            if v:IsA("BasePart") or v:IsA("Decal") then
+                v.Transparency = 1
+            end
+        end
+        -- Remove name tag/overhead UI
+        if char:FindFirstChild("Head") then
+            for _, gui in pairs(char.Head:GetChildren()) do
+                if gui:IsA("BillboardGui") then gui:Destroy() end
+            end
+        end
+    end
+    print("System: Character is now invisible.")
+end)
+
+-- Player ESP (Wallhack)
+EspBtn.MouseButton1Click:Connect(function()
+    for _, player in pairs(game.Players:GetPlayers()) do
+        if player ~= game.Players.LocalPlayer and player.Character then
+            -- Remove existing highlight for refresh
+            local old = player.Character:FindFirstChild("Highlight")
+            if old then old:Destroy() end
+            
+            local highlight = Instance.new("Highlight")
+            highlight.Parent = player.Character
+            highlight.FillColor = Color3.new(1, 0, 0)
+            highlight.OutlineColor = Color3.new(1, 1, 1)
+            highlight.FillTransparency = 0.4
+        end
+    end
+    print("System: ESP tracking enabled.")
+end)
